@@ -1,0 +1,52 @@
+[versions]
+pantheon = "0.2.0"
+# Test only; Agora is not on Maven Central (mavenLocal)
+agora = "0.2.0"
+paper-api = "26.3.build.258-stable"
+# The build MockBukkit 4.124.0 was made for
+paper-api-mockbukkit = "26.3.build.200-stable"
+mockbukkit = "4.124.0"
+eldoria-plugin-yml = "0.9.0"
+grpc = "1.74.0"
+sqlite-jdbc = "3.54.1.0"
+gson = "2.13.1"
+jspecify = "1.0.1"
+slf4j = "2.0.20"
+logback = "1.6.8"
+junit-bom = "6.1.2"
+assertj = "3.27.3"
+awaitility = "4.3.0"
+testcontainers = "2.0.5"
+jib = "3.5.4"
+shadow = "9.6.1"
+
+[libraries]
+pantheon-api = { module = "de.kalypzo:pantheon-api", version.ref = "pantheon" }
+pantheon-core = { module = "de.kalypzo:pantheon-core", version.ref = "pantheon" }
+agora-client = { module = "de.kalypzo:agora-client", version.ref = "pantheon" }
+agora-server = { module = "de.kalypzo:agora-server", version.ref = "agora" }
+paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper-api" }
+paper-api-mockbukkit = { module = "io.papermc.paper:paper-api", version.ref = "paper-api-mockbukkit" }
+mockbukkit = { module = "org.mockbukkit.mockbukkit:mockbukkit-v26.3", version.ref = "mockbukkit" }
+grpc-netty-shaded = { module = "io.grpc:grpc-netty-shaded", version.ref = "grpc" }
+grpc-protobuf = { module = "io.grpc:grpc-protobuf", version.ref = "grpc" }
+grpc-stub = { module = "io.grpc:grpc-stub", version.ref = "grpc" }
+sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite-jdbc" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
+slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
+jul-to-slf4j = { module = "org.slf4j:jul-to-slf4j", version.ref = "slf4j" }
+logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit-bom" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
+awaitility = { module = "org.awaitility:awaitility", version.ref = "awaitility" }
+testcontainers-bom = { module = "org.testcontainers:testcontainers-bom", version.ref = "testcontainers" }
+testcontainers-junit-jupiter = { module = "org.testcontainers:testcontainers-junit-jupiter" }
+testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql" }
+
+[plugins]
+eldoria-plugin-yml-paper = { id = "de.eldoria.plugin-yml.paper", version.ref = "eldoria-plugin-yml" }
+jib = { id = "com.google.cloud.tools.jib", version.ref = "jib" }
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
