@@ -25,6 +25,7 @@ dependencies {
     testImplementation(libs.testcontainers.junit.jupiter)
     testImplementation(libs.agora.server)
     testImplementation(libs.pantheon.core)
+    testImplementation(libs.adventure.text.serializer.gson) // pantheon-core compiles against it, Paper provides it
     testImplementation(libs.logback.classic)
 }
 

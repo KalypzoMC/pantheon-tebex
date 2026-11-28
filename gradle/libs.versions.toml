@@ -1,5 +1,6 @@
 [versions]
 pantheon = "0.2.0"
+adventure = "5.2.0"
 # Test only; Agora is not on Maven Central (mavenLocal)
 agora = "0.2.0"
 paper-api = "26.3.build.258-stable"
@@ -45,6 +46,7 @@ awaitility = { module = "org.awaitility:awaitility", version.ref = "awaitility" 
 testcontainers-bom = { module = "org.testcontainers:testcontainers-bom", version.ref = "testcontainers" }
 testcontainers-junit-jupiter = { module = "org.testcontainers:testcontainers-junit-jupiter" }
 testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql" }
+adventure-text-serializer-gson = { module = "net.kyori:adventure-text-serializer-gson", version.ref = "adventure" }
 
 [plugins]
 eldoria-plugin-yml-paper = { id = "de.eldoria.plugin-yml.paper", version.ref = "eldoria-plugin-yml" }
