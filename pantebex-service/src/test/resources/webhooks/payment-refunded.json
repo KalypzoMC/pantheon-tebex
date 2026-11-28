@@ -1,0 +1,100 @@
+{
+  "id": "b8419510-a561-4935-a086-ee0f2bbaa200",
+  "date": "2026-11-23T07:46:09+00:00",
+  "type": "payment.refunded",
+  "subject": {
+    "fees": {
+      "tax": {
+        "amount": 4.79,
+        "currency": "EUR",
+        "base_currency": "EUR",
+        "base_currency_price": 4.79
+      },
+      "gateway": {
+        "amount": 0,
+        "currency": "EUR",
+        "base_currency": "EUR",
+        "base_currency_price": 0
+      }
+    },
+    "price": {
+      "amount": 29.99,
+      "currency": "EUR",
+      "base_currency": "EUR",
+      "base_currency_price": 29.99
+    },
+    "custom": {},
+    "status": {
+      "id": 2,
+      "description": "Refund"
+    },
+    "coupons": [],
+    "customer": {
+      "ip": "203.0.113.7",
+      "email": "buyer@example.com",
+      "country": "DE",
+      "username": {
+        "id": "0f3c1d2e4a5b46c7889900aabbccddee",
+        "username": "TestBuyer"
+      },
+      "last_name": "",
+      "first_name": "Test",
+      "postal_code": "12345",
+      "marketing_consent": false
+    },
+    "products": [
+      {
+        "id": 7157412,
+        "name": "VIP [Permanent]",
+        "type": "single",
+        "custom": null,
+        "servers": [
+          {
+            "id": 2204185,
+            "name": "test"
+          }
+        ],
+        "quantity": 1,
+        "username": {
+          "id": "0f3c1d2e4a5b46c7889900aabbccddee",
+          "username": "TestBuyer"
+        },
+        "variables": [],
+        "base_price": {
+          "amount": 29.99,
+          "currency": "EUR",
+          "base_currency": "EUR",
+          "base_currency_price": 29.99
+        },
+        "expires_at": null,
+        "paid_price": {
+          "amount": 29.99,
+          "currency": "EUR",
+          "base_currency": "EUR",
+          "base_currency_price": 29.99
+        }
+      }
+    ],
+    "created_at": "2026-11-20T18:48:06.000000Z",
+    "gift_cards": [],
+    "price_paid": {
+      "amount": 29.99,
+      "currency": "EUR",
+      "base_currency": "EUR",
+      "base_currency_price": 29.99
+    },
+    "settled_at": "2026-12-04T18:48:08.000000Z",
+    "creator_code": null,
+    "revenue_share": [],
+    "decline_reason": null,
+    "payment_method": {
+      "name": "Test Payments",
+      "refundable": true
+    },
+    "transaction_id": "tbx-13032326a67685-c8b8ac",
+    "creator_code_id": null,
+    "payment_sequence": "oneoff",
+    "rev_share_amount": null,
+    "recurring_payment_reference": null
+  }
+}

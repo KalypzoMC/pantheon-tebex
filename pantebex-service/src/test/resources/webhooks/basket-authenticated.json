@@ -1,0 +1,11 @@
+{
+  "id": "677c439c-2dac-4bb2-9bf5-9c4ddd3c58f4",
+  "date": "2026-11-23T08:01:46+00:00",
+  "type": "basket.authenticated",
+  "subject": {
+    "ident": "test00-0000000000000000000000000000000000000000",
+    "username": "TestBuyer",
+    "categories": [],
+    "username_id": "0f3c1d2e4a5b46c7889900aabbccddee"
+  }
+}
