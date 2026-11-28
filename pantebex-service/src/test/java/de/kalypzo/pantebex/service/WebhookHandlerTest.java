@@ -211,6 +211,25 @@ class WebhookHandlerTest {
     }
 
     @Test
+    void healthMatchesExactPath() throws Exception {
+        assertThat(get("/healthz").statusCode()).isEqualTo(404);
+        assertThat(get("/health/x").statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void healthIs503WhenWriteFailsAndRecovers() throws Exception {
+        try (var other = java.sql.DriverManager.getConnection("jdbc:sqlite:" + dir.resolve("inbox.db"));
+                var st = other.createStatement()) {
+            st.execute("CREATE TRIGGER block BEFORE INSERT ON inbox BEGIN SELECT RAISE(ABORT, 'full'); END");
+            assertThat(signed(fixture("payment-completed.json")).statusCode()).isEqualTo(503);
+            assertThat(get("/health").statusCode()).isEqualTo(503);
+            st.execute("DROP TRIGGER block");
+        }
+        assertThat(signed(fixture("payment-completed.json")).statusCode()).isEqualTo(200);
+        assertThat(get("/health").statusCode()).isEqualTo(200);
+    }
+
+    @Test
     void logsContainNoPersonalData() throws Exception {
         var pantebex = (Logger) LoggerFactory.getLogger("de.kalypzo.pantebex");
         var old = pantebex.getLevel();

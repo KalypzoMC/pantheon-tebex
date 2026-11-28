@@ -60,6 +60,9 @@ public final class Main {
             public void onFatal(Status status) {}
         });
         var worker = new Worker(inbox, new Processor(new AgoraOrderWrites(connection), clock), clock);
+        // JDK HttpServer has no read/write timeout by default; a stalled client would pin one of the 4 pool threads.
+        System.setProperty("sun.net.httpserver.maxReqTime", "30");
+        System.setProperty("sun.net.httpserver.maxRspTime", "30");
         var server = HttpServer.create(new InetSocketAddress("0.0.0.0", config.port()), 0);
         server.createContext("/", new WebhookHandler(config, inbox, worker::wake));
         server.createContext("/health", new HealthHandler(inbox));

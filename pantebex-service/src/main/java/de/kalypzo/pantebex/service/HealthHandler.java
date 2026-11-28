@@ -17,12 +17,20 @@ final class HealthHandler implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         try (exchange) {
+            if (!exchange.getRequestURI().getPath().equals("/health")) {
+                exchange.sendResponseHeaders(404, -1);
+                return;
+            }
             if (!exchange.getRequestMethod().equals("GET")) {
                 exchange.sendResponseHeaders(405, -1);
                 return;
             }
             Inbox.Stats stats;
             try {
+                if (!inbox.writable()) {
+                    exchange.sendResponseHeaders(503, -1);
+                    return;
+                }
                 stats = inbox.stats();
             } catch (SQLException | IllegalStateException e) {
                 exchange.sendResponseHeaders(503, -1);

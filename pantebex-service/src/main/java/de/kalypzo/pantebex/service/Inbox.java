@@ -29,6 +29,7 @@ final class Inbox implements AutoCloseable {
 
     private final Connection db;
     private final Clock clock;
+    private volatile boolean writable = true;
 
     Inbox(Path dbFile, Clock clock) throws SQLException {
         this.clock = clock;
@@ -54,6 +55,11 @@ final class Inbox implements AutoCloseable {
         }
     }
 
+    /** False after the last write failed (full disk, read-only file); true again after the next successful write. */
+    boolean writable() {
+        return writable;
+    }
+
     private long now() {
         return clock.millis();
     }
@@ -71,7 +77,12 @@ final class Inbox implements AutoCloseable {
             p.setString(4, body);
             p.setLong(5, now);
             p.setLong(6, now);
-            return p.executeUpdate() == 1;
+            boolean inserted = p.executeUpdate() == 1;
+            writable = true;
+            return inserted;
+        } catch (SQLException e) {
+            writable = false;
+            throw e;
         }
     }
 
@@ -99,6 +110,10 @@ final class Inbox implements AutoCloseable {
             p.setString(2, error);
             p.setLong(3, seq);
             p.executeUpdate();
+            writable = true;
+        } catch (SQLException e) {
+            writable = false;
+            throw e;
         }
     }
 
@@ -108,6 +123,10 @@ final class Inbox implements AutoCloseable {
             p.setString(1, error);
             p.setLong(2, seq);
             p.executeUpdate();
+            writable = true;
+        } catch (SQLException e) {
+            writable = false;
+            throw e;
         }
     }
 
@@ -137,6 +156,10 @@ final class Inbox implements AutoCloseable {
             p.setLong(1, a);
             p.setLong(2, b);
             p.executeUpdate();
+            writable = true;
+        } catch (SQLException e) {
+            writable = false;
+            throw e;
         }
     }
 
