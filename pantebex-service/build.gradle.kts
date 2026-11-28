@@ -1,5 +1,6 @@
 plugins {
     application
+    alias(libs.plugins.jib)
 }
 
 application {
@@ -31,4 +32,25 @@ dependencies {
 
 tasks.test {
     jvmArgs("--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow") // sqlite-jdbc loads a native library
+}
+
+// Local: jibDockerBuild -> pantebex-service:<version>. CI pushes to ghcr.io via -Djib.to.image/-Djib.to.tags.
+jib {
+    from { image = "eclipse-temurin:25-jre" }
+    to { image = "pantebex-service:${project.version}" }
+    container {
+        mainClass = "de.kalypzo.pantebex.service.Main"
+        ports = listOf("8080")
+        volumes = listOf("/data")
+        creationTime = "USE_CURRENT_TIMESTAMP"
+        // sqlite-jdbc loads native code; the unsafe flag silences grpc-netty's warning on JDK 25
+        jvmFlags = listOf("--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow",
+            "-XX:MaxRAMPercentage=75")
+        labels = mapOf(
+            "org.opencontainers.image.source" to "https://github.com/KalypzoSolutions/pantebex",
+            "org.opencontainers.image.title" to "pantebex-service",
+            "org.opencontainers.image.description" to "Tebex webhook service: verified webhooks into Agora orders.",
+            "org.opencontainers.image.version" to project.version.toString(),
+        )
+    }
 }
