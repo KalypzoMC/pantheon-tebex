@@ -30,5 +30,5 @@ dependencies {
 }
 
 tasks.test {
-    jvmArgs("--enable-native-access=ALL-UNNAMED") // sqlite-jdbc loads a native library
+    jvmArgs("--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow") // sqlite-jdbc loads a native library
 }
