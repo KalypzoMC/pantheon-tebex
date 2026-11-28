@@ -31,6 +31,8 @@ class ActionRunnerTest {
     ServerMock server;
     PlayerMock player;
     ActionRunner runner;
+    org.bukkit.plugin.Plugin plugin;
+    Theme theme;
     final List<Action> defaults = new ArrayList<>();
     /** Console commands and self commands in execution order, e.g. "console:probe x", "self:probe y". */
     final List<String> events = new ArrayList<>();
@@ -40,7 +42,7 @@ class ActionRunnerTest {
     @BeforeEach
     void setUp() {
         server = MockBukkit.mock();
-        var plugin = MockBukkit.createMockPlugin();
+        plugin = MockBukkit.createMockPlugin();
         player = server.addPlayer("Steve");
         server.getCommandMap().register("test", new Command("probe") {
             @Override
@@ -49,7 +51,7 @@ class ActionRunnerTest {
                 return true;
             }
         });
-        Theme theme = new Theme() {
+        theme = new Theme() {
             @Override
             public Style style(ThemeStyle s) {
                 return Style.style(s == ThemeStyle.HIGHLIGHT ? HIGHLIGHT : NamedTextColor.WHITE);
@@ -79,9 +81,23 @@ class ActionRunnerTest {
         });
     }
 
+    /** Drains the player's chat into {@code events} as "chat:..." and returns the last drained text. */
     String chat() {
-        var c = player.nextComponentMessage();
-        return c == null ? null : PlainTextComponentSerializer.plainText().serialize(c);
+        String last = null;
+        Component c;
+        while ((c = player.nextComponentMessage()) != null) {
+            last = PlainTextComponentSerializer.plainText().serialize(c);
+            events.add("chat:" + last);
+        }
+        return last;
+    }
+
+    /** One tick at a time, draining chat after each, so chat and commands land in {@code events} in order. */
+    void ticks(int n) {
+        for (int i = 0; i < n; i++) {
+            server.getScheduler().performTicks(1);
+            chat();
+        }
     }
 
     static Action.Command console(String c) {
@@ -96,9 +112,8 @@ class ActionRunnerTest {
     void runsDefaultsThenProductActionsInOrder() {
         defaults.add(new Action.Chat("hi {product_name}"));
         run(new Planned(product(7, "Vip"), true, List.of(console("probe {uuid} {product_id} {quantity} {transaction_id}"))));
-        server.getScheduler().performTicks(5);
-        assertThat(chat()).isEqualTo("hi Vip");
-        assertThat(events).containsExactly("console:" + player.getUniqueId() + " 7 3 tbx-1");
+        ticks(5);
+        assertThat(events).containsExactly("chat:hi Vip", "console:" + player.getUniqueId() + " 7 3 tbx-1");
         assertThat(done).containsExactly("7");
     }
 
@@ -152,10 +167,41 @@ class ActionRunnerTest {
     void consoleAndPlayerStepsKeepOrder() {
         run(new Planned(product(1, "A"), false,
                 List.of(new Action.Chat("one"), console("probe mid"), new Action.Chat("two"))));
-        server.getScheduler().performTicks(1);
-        server.getScheduler().performTicks(10);
-        assertThat(chat()).isEqualTo("one");
-        assertThat(events).containsExactly("console:mid");
-        assertThat(chat()).isEqualTo("two");
+        ticks(10);
+        assertThat(events).containsExactly("chat:one", "console:mid", "chat:two");
+    }
+
+    @Test
+    void selfCommandAndTitleRun() {
+        // MockBukkit does not record Adventure titles (nextTitle only sees legacy sendTitle), so the title is
+        // proven by: no error logged (an exception in showTitle is logged by the runner) and the chain goes on.
+        var logs = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        logs.start();
+        var log = (ch.qos.logback.classic.Logger) LoggerFactory.getLogger("title-test");
+        log.addAppender(logs);
+        runner = new ActionRunner(plugin, theme, log, defaults);
+        run(new Planned(product(1, "A"), false, List.of(self("/probe me"),
+                new Action.Title("<highlight>T</highlight>", "sub {product_name}", 1, 2, 3), console("probe end"))));
+        ticks(10);
+        assertThat(events).containsExactly("self:me", "console:end");
+        assertThat(done).containsExactly("1");
+        assertThat(logs.list).isEmpty();
+    }
+
+    @Test
+    void retiredEntitySchedulerCountsAsSkippedAndChainContinues() {
+        runner = new ActionRunner(plugin, theme, LoggerFactory.getLogger("t"), defaults) {
+            @Override
+            io.papermc.paper.threadedregions.scheduler.ScheduledTask runAtPlayer(
+                    org.bukkit.entity.Player p, java.util.function.Consumer<io.papermc.paper.threadedregions.scheduler.ScheduledTask> task,
+                    Runnable retired) {
+                return null;
+            }
+        };
+        run(new Planned(product(1, "A"), false, List.of(new Action.Chat("x"), console("probe after"))));
+        ticks(10);
+        assertThat(events).containsExactly("console:after");
+        assertThat(done).containsExactly("1");
+        assertThat(ctxs.get(0)).containsEntry("skippedOffline", "1");
     }
 }
