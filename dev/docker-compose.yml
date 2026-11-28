@@ -1,0 +1,138 @@
+# Local dev network: postgres -> agora -> pantebex (service), proxy-01 (Velocity), lobby-01/02 (Paper). See dev/README.md.
+# lobby-01 delivers product 7157412 (VIP), lobby-02 delivers 7645700 (Gems): shows "waits for a server that can".
+# Build first: ./gradlew build :pantebex-service:jibDockerBuild --no-configuration-cache
+name: pantebex-dev
+
+x-paper: &paper
+  image: itzg/minecraft-server:java25
+  restart: "no"
+  depends_on:
+    agora:
+      condition: service_healthy
+  environment: &paper-env
+    EULA: "TRUE" # accepted by the user for this dev network (https://aka.ms/MinecraftEULA)
+    TYPE: PAPER
+    VERSION: "26.3"
+    MEMORY: 1G
+    ONLINE_MODE: "FALSE" # Velocity authenticates; modern forwarding, see paper/config/paper-global.yml
+    PLUGINS: https://github.com/KalypzoSolutions/pantheon/releases/download/v0.2.0/pantheon-paper-0.2.0.jar
+    LEVEL_TYPE: minecraft:flat
+    GENERATOR_SETTINGS: >-
+      {"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains"}
+    DIFFICULTY: peaceful
+    SPAWN_PROTECTION: "0"
+    VIEW_DISTANCE: "6"
+    SIMULATION_DISTANCE: "4"
+    ALLOW_NETHER: "FALSE"
+    ENABLE_RCON: "FALSE"
+    OPS: ""
+    PANTHEON_AGORA_ADDRESS: agora:9090
+    PANTHEON_BACKEND: agora
+    PANTHEON_LOGIN_TIMEOUT_MS: "5000"
+  stop_grace_period: 60s
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: agora
+      POSTGRES_USER: agora
+      POSTGRES_PASSWORD: agora
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agora -d agora"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  agora:
+    image: ghcr.io/kalypzosolutions/agora:0.2.0
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      AGORA_PORT: "9090"
+      AGORA_DB_URL: jdbc:postgresql://postgres:5432/agora
+      AGORA_DB_USER: agora
+      AGORA_DB_PASSWORD: agora
+      AGORA_TOKENS_FILE: /etc/agora/tokens.txt
+    volumes:
+      - ./agora/tokens.txt:/etc/agora/tokens.txt:ro
+    healthcheck: # port open = gRPC server listening
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/9090"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+      start_period: 5s
+
+  pantebex:
+    image: pantebex-service:0.1.0-SNAPSHOT
+    depends_on:
+      agora:
+        condition: service_healthy
+    environment:
+      PANTHEON_AGORA_ADDRESS: agora:9090
+      PANTHEON_NODE_ID: pantebex
+      PANTHEON_AGORA_TOKEN: dev-token-pantebex
+      TEBEX_WEBHOOK_SECRET: dev-secret
+      PANTEBEX_IP_ALLOWLIST: "" # no IP check locally
+      PANTEBEX_IP_HEADER: ""
+      PANTEBEX_LOG_LEVEL: DEBUG
+    volumes:
+      - pantebex-data:/data
+    ports:
+      - "8080:8080"
+
+  proxy-01:
+    image: itzg/mc-proxy:java25
+    restart: "no"
+    depends_on:
+      agora:
+        condition: service_healthy
+    environment:
+      TYPE: VELOCITY
+      VERSION: "4.3.1"
+      MEMORY: 512m
+      ENABLE_RCON: "FALSE"
+      PLUGINS: https://github.com/KalypzoSolutions/pantheon/releases/download/v0.2.0/pantheon-velocity-0.2.0.jar
+      PANTHEON_AGORA_ADDRESS: agora:9090
+      PANTHEON_NODE_ID: proxy-01
+      PANTHEON_AGORA_TOKEN: dev-token-proxy-01
+    volumes:
+      - ./velocity/velocity.toml:/config/velocity.toml:ro
+      - ./velocity/forwarding.secret:/config/forwarding.secret:ro
+    ports:
+      - "25565:25577"
+
+  lobby-01:
+    <<: *paper
+    environment:
+      <<: *paper-env
+      MOTD: lobby-01
+      PANTHEON_NODE_ID: lobby-01
+      PANTHEON_AGORA_TOKEN: dev-token-lobby-01
+    volumes:
+      - lobby-01-data:/data
+      - ./paper/config:/config:ro
+      - ../pantebex-paper/build/libs/pantebex-paper.jar:/plugins/pantebex-paper.jar:ro
+      - ./lobby-01/deliver.yml:/plugins/Pantebex/deliver.yml:ro
+
+  lobby-02:
+    <<: *paper
+    environment:
+      <<: *paper-env
+      MOTD: lobby-02
+      PANTHEON_NODE_ID: lobby-02
+      PANTHEON_AGORA_TOKEN: dev-token-lobby-02
+    volumes:
+      - lobby-02-data:/data
+      - ./paper/config:/config:ro
+      - ../pantebex-paper/build/libs/pantebex-paper.jar:/plugins/pantebex-paper.jar:ro
+      - ./lobby-02/deliver.yml:/plugins/Pantebex/deliver.yml:ro
+
+volumes:
+  postgres-data:
+  pantebex-data:
+  lobby-01-data:
+  lobby-02-data:

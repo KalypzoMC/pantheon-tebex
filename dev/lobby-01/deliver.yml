@@ -1,0 +1,8 @@
+# lobby-01 delivers only product 7157412 (VIP); other products wait for a server that can.
+default-actions:
+  - {type: chat, message: "<success>Danke für deinen Kauf von <highlight>{product_name}</highlight>!"}
+
+products:
+  - product_id: 7157412
+    actions:
+      - {type: command, command: "say lobby-01: {product_name} x{quantity} für {player}", executor: console}

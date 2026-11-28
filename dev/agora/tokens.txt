@@ -1,0 +1,5 @@
+# Dev network only (node_id=token). These tokens are public test values, never use them in production.
+pantebex=dev-token-pantebex
+proxy-01=dev-token-proxy-01
+lobby-01=dev-token-lobby-01
+lobby-02=dev-token-lobby-02
