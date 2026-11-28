@@ -72,7 +72,9 @@ public final class PantheonOrderStore implements OrderStore {
 
     @Override
     public void declareIndexes() {
-        attempts.index(A_TRANSACTION_ID, A_PLAYER).join();
+        // one after the other: concurrent CREATE INDEX on one table deadlocks in Agora
+        attempts.index(A_TRANSACTION_ID).join();
+        attempts.index(A_PLAYER).join();
     }
 
     private static Order toOrder(String tx, Doc d) {
