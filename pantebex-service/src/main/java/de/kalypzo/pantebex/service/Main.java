@@ -68,7 +68,7 @@ public final class Main {
         server.createContext("/health", new HealthHandler(inbox, worker::isAlive));
         server.setExecutor(Executors.newFixedThreadPool(4));
 
-        // Worker must stop before the gRPC connection, else an in-flight call fails CANCELLED and the entry goes dead.
+        // Worker stops before the gRPC connection, so no in-flight call is cancelled (it would only be retried later).
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             server.stop(1);
             worker.close();

@@ -47,7 +47,7 @@ jib {
         jvmFlags = listOf("--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow",
             "-XX:MaxRAMPercentage=75")
         labels = mapOf(
-            "org.opencontainers.image.source" to "https://github.com/KalypzoSolutions/pantebex",
+            "org.opencontainers.image.source" to "https://github.com/KalypzoSolutions/pantheon-tebex",
             "org.opencontainers.image.title" to "pantebex-service",
             "org.opencontainers.image.description" to "Tebex webhook service: verified webhooks into Agora orders.",
             "org.opencontainers.image.version" to project.version.toString(),

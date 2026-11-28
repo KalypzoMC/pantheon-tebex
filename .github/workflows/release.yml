@@ -48,7 +48,7 @@ jobs:
       - name: Push image to ghcr.io
         run: |
           ./gradlew :pantebex-service:jib -Pversion="$VERSION" --no-configuration-cache \
-            -Djib.to.image="ghcr.io/${GITHUB_REPOSITORY,,}-service:$VERSION" -Djib.to.tags=latest
+            -Djib.to.image="ghcr.io/kalypzosolutions/pantebex-service:$VERSION" -Djib.to.tags=latest
 
       - name: GitHub release
         env:
