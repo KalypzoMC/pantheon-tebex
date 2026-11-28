@@ -98,32 +98,46 @@ class ProcessorTest {
         assertThat(writes.calls("setStatus").get(0).idemKey()).isEqualTo("pantebex:status:" + e.webhookId());
     }
 
-    private Inbox.Entry typedForExistingOrder(String type) throws Exception {
+    /** Existing order whose stored status (9) differs from every target, plus a dispute entry with its own id. */
+    private Inbox.Entry disputeEntry(String type, String id) throws Exception {
         var completed = fixture("payment-completed.json");
         processor.process(entry(completed));
+        var tx = entry(completed).transactionId();
+        var o = writes.orders.get(tx);
+        writes.orders.put(tx, new FakeOrderWrites.Order(o.raw(), 9, o.receivedAt(), o.recipients()));
         var w = withType(completed, type);
-        w.addProperty("id", "dispute-1");
-        return entry(w); // subject still says status.id = 1
+        w.addProperty("id", id); // subject still says status.id = 1
+        return entry(w);
     }
 
     @Test
     void disputeOpenedAndLostSetStatusThree() throws Exception {
         for (var type : List.of("payment.dispute.opened", "payment.dispute.lost")) {
-            var e = typedForExistingOrder(type);
+            var e = disputeEntry(type, "id-" + type);
+            writes.calls.clear();
             processor.process(e);
-            assertThat(writes.orders.get(e.transactionId()).status()).isEqualTo(3);
+            var set = writes.calls("setStatus");
+            assertThat(set).hasSize(1);
+            assertThat(set.get(0).value()).isEqualTo(3L);
+            assertThat(set.get(0).idemKey()).isEqualTo("pantebex:status:id-" + type);
+            assertThat(writes.calls("removePending")).hasSize(1);
+            writes.orders.clear();
         }
-        assertThat(writes.calls("removePending")).hasSize(2);
     }
 
     @Test
     void disputeWonSetsStatusOneAndReAddsPending() throws Exception {
-        var e = typedForExistingOrder("payment.dispute.won");
-        processor.process(new Inbox.Entry(2, "won-1", e.type(), e.transactionId(), e.body(), RECEIVED, 0));
+        var e = disputeEntry("payment.dispute.won", "won-1");
+        writes.calls.clear();
+        processor.process(e);
+        var set = writes.calls("setStatus");
+        assertThat(set).hasSize(1);
+        assertThat(set.get(0).value()).isEqualTo(1L);
+        assertThat(set.get(0).idemKey()).isEqualTo("pantebex:status:won-1");
         assertThat(writes.orders.get(e.transactionId()).status()).isEqualTo(1);
         var adds = writes.calls("addPending");
-        assertThat(adds).hasSize(2); // one from completed, one re-add
-        assertThat(adds.get(1).idemKey()).isEqualTo("pantebex:repending:won-1:" + BUYER);
+        assertThat(adds).hasSize(1);
+        assertThat(adds.get(0).idemKey()).isEqualTo("pantebex:repending:won-1:" + BUYER);
     }
 
     @Test
