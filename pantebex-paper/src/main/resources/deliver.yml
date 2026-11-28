@@ -1,0 +1,11 @@
+default-actions:              # for every product, before its own actions
+  - {type: chat, message: "<success>Danke für deinen Kauf von <highlight>{product_name}</highlight>!"}
+
+products: []
+#  - product_id: 6012345
+#    skip-default-action: false
+#    actions:
+#      - {type: title, title: "<h1>VIP", subtitle: "<p>gilt ab sofort", in: 10, stay: 60, out: 10}   # ticks
+#      - {type: delay, duration: 40}                                                              # ticks
+#      - {type: command, command: "lp user {uuid} parent add vip", executor: console}
+#      - {type: command, command: "spawn", executor: self}
