@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.error.MarkedYAMLException;
+import org.yaml.snakeyaml.error.YAMLException;
 import org.yaml.snakeyaml.nodes.MappingNode;
 import org.yaml.snakeyaml.nodes.Node;
 import org.yaml.snakeyaml.nodes.NodeId;
@@ -40,6 +41,8 @@ public record DeliverConfig(List<Action> defaultActions, Map<Long, ProductEntry>
             var mark = e.getProblemMark() != null ? e.getProblemMark() : e.getContextMark();
             throw new InvalidConfigException(mark == null ? 1 : mark.getLine() + 1,
                     e.getProblem() == null ? "invalid YAML" : e.getProblem());
+        } catch (YAMLException e) { // e.g. ReaderException for control characters, no mark
+            throw new InvalidConfigException(1, String.valueOf(e.getMessage()));
         }
         if (root == null) {
             return new DeliverConfig(List.of(), Map.of());
@@ -76,10 +79,10 @@ public record DeliverConfig(List<Action> defaultActions, Map<Long, ProductEntry>
                     var f = fields(node, Set.of("type", "title", "subtitle", "in", "stay", "out"));
                     yield new Action.Title(required(f, "title", node),
                             f.containsKey("subtitle") ? text(f.get("subtitle")) : "",
-                            (int) number(f, "in", node, 0), (int) number(f, "stay", node, 0),
-                            (int) number(f, "out", node, 0));
+                            integer(f, "in", node, 0), integer(f, "stay", node, 0),
+                            integer(f, "out", node, 0));
                 }
-                case "delay" -> new Action.Delay((int) number(fields(node, Set.of("type", "duration")), "duration", node, 0));
+                case "delay" -> new Action.Delay(integer(fields(node, Set.of("type", "duration")), "duration", node, 0));
                 case "command" -> {
                     var f = fields(node, Set.of("type", "command", "executor"));
                     var ex = required(f, "executor", node).toUpperCase(Locale.ROOT);
@@ -159,6 +162,15 @@ public record DeliverConfig(List<Action> defaultActions, Map<Long, ProductEntry>
         } catch (NumberFormatException e) {
             throw error(v, "'" + key + "' must be a whole number");
         }
+    }
+
+    /** Required non-negative value that fits an int. */
+    private static int integer(Map<String, Node> f, String key, Node parent, long min) throws InvalidConfigException {
+        long l = number(f, key, parent, min);
+        if (l > Integer.MAX_VALUE) {
+            throw error(f.get(key), "'" + key + "' is too large");
+        }
+        return (int) l;
     }
 
     private static InvalidConfigException error(Node n, String problem) {

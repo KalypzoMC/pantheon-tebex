@@ -95,4 +95,27 @@ class DeliverConfigTest {
             assertThat(cfg.products()).isEmpty();
         }
     }
+
+    @Test
+    void intOverflowFailsWithLine() {
+        assertThatThrownBy(() -> parse("default-actions:\n  - {type: delay, duration: 4294967296}\n"))
+                .isInstanceOf(InvalidConfigException.class).hasMessageStartingWith("line 2:");
+        assertThatThrownBy(() -> parse(
+                "default-actions:\n  - {type: title, title: t, in: 3000000000, stay: 1, out: 1}\n"))
+                .isInstanceOf(InvalidConfigException.class).hasMessageStartingWith("line 2:");
+    }
+
+    @Test
+    void controlCharacterFailsAsInvalidConfig() {
+        assertThatThrownBy(() -> parse("products: []\u0001\n")).isInstanceOf(InvalidConfigException.class);
+    }
+
+    @Test
+    void bundledDeliverYmlParses() throws Exception {
+        try (var in = getClass().getResourceAsStream("/deliver.yml")) {
+            var cfg = DeliverConfig.parse(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+            assertThat(cfg.defaultActions()).hasSize(1);
+            assertThat(cfg.products()).isEmpty();
+        }
+    }
 }
