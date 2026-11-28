@@ -17,6 +17,9 @@ Pantheon (Paper und Velocity) kommt als Release-Jar per `PLUGINS`, Pantebex-Pape
 beider Produkte zeigt also, dass ein Produkt auf den Server wartet, der es kann. Die EULA ist in `docker-compose.yml`
 akzeptiert (`EULA=TRUE`).
 
+Die `deliver.yml` wird beim Start des Containers aus `/plugins` nach `/data/plugins/Pantebex/` kopiert. Änderungen
+brauchen deshalb einen Neustart des Containers (`docker compose -f dev/docker-compose.yml restart lobby-01`).
+
 ```bash
 # im Repo-Root
 ./gradlew build :pantebex-service:jibDockerBuild --no-configuration-cache

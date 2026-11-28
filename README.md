@@ -165,7 +165,8 @@ ohne `fulfilment` an, loggt er eine Warnung mit allen Listenern.
 ## Für Plugin-Entwickler
 
 Das Plugin-Jar hängt an jedem [GitHub-Release](https://github.com/KalypzoSolutions/pantebex/releases). Das Plugin deklariert
-`api-version: "26.3"`.
+`api-version: "26.3"`. Der Wert steht so im Build, weil der eldoria-plugin-yml-Generator alles unter 1.19 ablehnt
+("Invalid api version: should be at least 1.19").
 
 - **Paper-Plugins** (`paper-plugin.yml`) brauchen `serverDependencies` auf `Pantebex` mit `joinClasspath: true`, sonst
   sehen sie `PantebexOrderEvent` nicht:
