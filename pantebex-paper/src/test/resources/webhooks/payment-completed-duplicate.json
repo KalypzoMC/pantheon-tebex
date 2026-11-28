@@ -1,0 +1,95 @@
+{
+  "id": "c2c6f37f-2e7a-4148-8131-70e6cbd74e2e",
+  "date": "2026-11-23T08:06:28+00:00",
+  "type": "payment.completed",
+  "subject": {
+    "fees": {
+      "tax": {
+        "amount": 0.8,
+        "currency": "EUR",
+        "base_currency": "EUR",
+        "base_currency_price": 0.8
+      },
+      "gateway": {
+        "amount": 0,
+        "currency": "EUR",
+        "base_currency": "EUR",
+        "base_currency_price": 0
+      }
+    },
+    "price": {
+      "amount": 4.99,
+      "currency": "EUR",
+      "base_currency": "EUR",
+      "base_currency_price": 4.99
+    },
+    "custom": {},
+    "status": {
+      "id": 1,
+      "description": "Complete"
+    },
+    "coupons": [],
+    "customer": {
+      "ip": "203.0.113.7",
+      "email": "buyer@example.com",
+      "country": "DE",
+      "username": {
+        "id": "0f3c1d2e4a5b46c7889900aabbccddee",
+        "username": "TestBuyer"
+      },
+      "last_name": "",
+      "first_name": "Test",
+      "postal_code": "12345",
+      "marketing_consent": false
+    },
+    "products": [
+      {
+        "id": 7645700,
+        "name": "5000 Gems",
+        "type": "single",
+        "custom": null,
+        "servers": [],
+        "quantity": 1,
+        "username": {
+          "id": "0f3c1d2e4a5b46c7889900aabbccddee",
+          "username": "TestBuyer"
+        },
+        "variables": [],
+        "base_price": {
+          "amount": 4.99,
+          "currency": "EUR",
+          "base_currency": "EUR",
+          "base_currency_price": 4.99
+        },
+        "expires_at": null,
+        "paid_price": {
+          "amount": 4.99,
+          "currency": "EUR",
+          "base_currency": "EUR",
+          "base_currency_price": 4.99
+        }
+      }
+    ],
+    "created_at": "2026-11-23T08:03:11.000000Z",
+    "gift_cards": [],
+    "price_paid": {
+      "amount": 4.99,
+      "currency": "EUR",
+      "base_currency": "EUR",
+      "base_currency_price": 4.99
+    },
+    "settled_at": "2026-12-07T08:03:14.000000Z",
+    "creator_code": null,
+    "revenue_share": [],
+    "decline_reason": null,
+    "payment_method": {
+      "name": "Test Payments",
+      "refundable": true
+    },
+    "transaction_id": "tbx-42632626a28991-8173c7",
+    "creator_code_id": null,
+    "payment_sequence": "oneoff",
+    "rev_share_amount": null,
+    "recurring_payment_reference": null
+  }
+}
