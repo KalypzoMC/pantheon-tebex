@@ -27,3 +27,7 @@ dependencies {
     testImplementation(libs.pantheon.core)
     testImplementation(libs.logback.classic)
 }
+
+tasks.test {
+    jvmArgs("--enable-native-access=ALL-UNNAMED") // sqlite-jdbc loads a native library
+}
