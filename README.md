@@ -19,7 +19,7 @@ Tebex ──webhook──▶ pantebex-service ──gRPC (agora-client)──▶
 
 | Modul              | Inhalt                                                       |
 |--------------------|--------------------------------------------------------------|
-| `pantebex-service` | Webhook-Empfänger, Docker-Image `ghcr.io/kalypzosolutions/pantebex-service` |
+| `pantebex-service` | Webhook-Empfänger, Docker-Image `ghcr.io/kalypzomc/pantebex-service` |
 | `pantebex-paper`   | Paper-Plugin (`pantebex-paper-<version>.jar` an den GitHub-Releases) |
 
 ## Unterstützte Webhooks
@@ -71,9 +71,9 @@ kann ein Client fälschen. Der eigentliche Schutz ist die Signatur.
 
 - **Ein Container, eine Instanz**, wie Agora. Das Volume `/data` muss persistent sein und gesichert werden: Dort liegt
   `inbox.db`, und offene Webhooks, auf die schon `200` kam, kommen nicht wieder, wenn es verloren geht.
-- `docker run -p 8080:8080 -v pantebex-data:/data -e … ghcr.io/kalypzosolutions/pantebex-service:<version>`
+- `docker run -p 8080:8080 -v pantebex-data:/data -e … ghcr.io/kalypzomc/pantebex-service:<version>`
 - **GHCR-Paket:** Der erste Push nach GHCR legt das Paket privat an. Einmalig in den GitHub-Paket-Einstellungen auf
-  öffentlich stellen, sonst schlägt `docker pull ghcr.io/kalypzosolutions/pantebex-service` ohne Login fehl.
+  öffentlich stellen, sonst schlägt `docker pull ghcr.io/kalypzomc/pantebex-service` ohne Login fehl.
 - **`GET /health`** liefert `{pending, oldestPendingSeconds, dead}`. Status `200`, solange die Inbox schreibbar ist und
   der Worker-Thread läuft, sonst `503`. Der HTTP-Server verwirft Requests, die länger als 30 s stocken.
 - **`dead`-Einträge** (Agora lehnt dauerhaft ab, Body nicht lesbar) bleiben liegen. Nach einer Korrektur setzt man sie
@@ -166,7 +166,7 @@ ohne `fulfilment` an, loggt er eine Warnung mit allen Listenern.
 
 ## Für Plugin-Entwickler
 
-Das Plugin-Jar hängt an jedem [GitHub-Release](https://github.com/KalypzoSolutions/pantheon-tebex/releases). Das Plugin deklariert
+Das Plugin-Jar hängt an jedem [GitHub-Release](https://github.com/KalypzoMC/pantheon-tebex/releases). Das Plugin deklariert
 `api-version: "26.3"`. Der Wert steht so im Build, weil der eldoria-plugin-yml-Generator alles unter 1.19 ablehnt
 ("Invalid api version: should be at least 1.19").
 

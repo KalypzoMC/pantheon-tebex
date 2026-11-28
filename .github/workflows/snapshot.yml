@@ -1,5 +1,5 @@
 # Every push to main pushes the -SNAPSHOT image (gradle.properties version) to
-# ghcr.io/kalypzosolutions/pantebex-service (tags <version> and sha-<commit>).
+# ghcr.io/kalypzomc/pantebex-service (tags <version> and sha-<commit>).
 name: Snapshot
 
 on:
@@ -52,4 +52,4 @@ jobs:
         run: |
           VERSION=$(grep '^version=' gradle.properties | cut -d= -f2)
           ./gradlew :pantebex-service:jib --no-configuration-cache \
-            -Djib.to.image="ghcr.io/kalypzosolutions/pantebex-service:$VERSION" -Djib.to.tags="sha-${GITHUB_SHA::7}"
+            -Djib.to.image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/pantebex-service:$VERSION" -Djib.to.tags="sha-${GITHUB_SHA::7}"

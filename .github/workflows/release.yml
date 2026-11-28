@@ -1,5 +1,5 @@
 # Release: pushing a tag v<version> (e.g. v0.1.0) builds and tests, pushes the pantebex-service image to
-# ghcr.io/kalypzosolutions/pantebex-service (tags <version> and latest) and creates a GitHub release with the plugin jar.
+# ghcr.io/kalypzomc/pantebex-service (tags <version> and latest) and creates a GitHub release with the plugin jar.
 # The version comes from the tag (-Pversion overrides gradle.properties); no commit is made.
 name: Release
 
@@ -48,7 +48,7 @@ jobs:
       - name: Push image to ghcr.io
         run: |
           ./gradlew :pantebex-service:jib -Pversion="$VERSION" --no-configuration-cache \
-            -Djib.to.image="ghcr.io/kalypzosolutions/pantebex-service:$VERSION" -Djib.to.tags=latest
+            -Djib.to.image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/pantebex-service:$VERSION" -Djib.to.tags=latest
 
       - name: GitHub release
         env:
