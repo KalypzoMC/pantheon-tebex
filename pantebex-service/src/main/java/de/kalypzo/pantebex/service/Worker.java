@@ -40,6 +40,12 @@ final class Worker implements Runnable, AutoCloseable {
         t.start();
     }
 
+    /** True while the worker thread runs; {@code /health} reports 503 otherwise. */
+    boolean isAlive() {
+        var t = thread;
+        return t != null && t.isAlive();
+    }
+
     /** Call after every insert; otherwise the worker polls every second. */
     void wake() {
         var t = thread;
@@ -56,8 +62,11 @@ final class Worker implements Runnable, AutoCloseable {
                 worked = runOnce();
                 checkStale();
                 cleanupHourly();
-            } catch (SQLException | RuntimeException e) {
+            } catch (SQLException e) {
                 log.error("Inbox not usable", e);
+            } catch (Throwable e) {
+                // an Error (e.g. OutOfMemoryError) must not end the thread silently
+                log.error("Worker loop failed", e);
             }
             if (!worked && running) {
                 LockSupport.parkNanos(IDLE.toNanos());
@@ -75,6 +84,9 @@ final class Worker implements Runnable, AutoCloseable {
         try {
             processor.process(e);
             inbox.done(e.seq());
+            if (e.type().equals("payment.completed") && e.transactionId() != null) {
+                inbox.wakeTransaction(e.transactionId());
+            }
             log.info("Entry done: seq={} id={} type={} tx={} attempts={}", e.seq(), e.webhookId(), e.type(),
                     e.transactionId(), e.attempts() + 1);
         } catch (PermanentException ex) {
@@ -88,7 +100,7 @@ final class Worker implements Runnable, AutoCloseable {
         } catch (StatusRuntimeException ex) {
             var code = ex.getStatus().getCode();
             switch (code) {
-                case UNAVAILABLE, DEADLINE_EXCEEDED, RESOURCE_EXHAUSTED, ABORTED, INTERNAL ->
+                case UNAVAILABLE, DEADLINE_EXCEEDED, RESOURCE_EXHAUSTED, ABORTED, INTERNAL, CANCELLED ->
                     retry(e, code.name(), false, null);
                 case UNAUTHENTICATED, PERMISSION_DENIED -> retry(e, code.name(), true, null);
                 default -> dead(e, "gRPC " + code);

@@ -5,13 +5,16 @@ import com.sun.net.httpserver.HttpHandler;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
+import java.util.function.BooleanSupplier;
 
-/** {@code GET /health}: inbox counts as JSON, 503 if the inbox is not usable. */
+/** {@code GET /health}: inbox counts as JSON, 503 if the inbox is not usable or the worker thread died. */
 final class HealthHandler implements HttpHandler {
     private final Inbox inbox;
+    private final BooleanSupplier workerAlive;
 
-    HealthHandler(Inbox inbox) {
+    HealthHandler(Inbox inbox, BooleanSupplier workerAlive) {
         this.inbox = inbox;
+        this.workerAlive = workerAlive;
     }
 
     @Override
@@ -27,7 +30,7 @@ final class HealthHandler implements HttpHandler {
             }
             Inbox.Stats stats;
             try {
-                if (!inbox.writable()) {
+                if (!inbox.writable() || !workerAlive.getAsBoolean()) {
                     exchange.sendResponseHeaders(503, -1);
                     return;
                 }

@@ -103,6 +103,20 @@ final class Inbox implements AutoCloseable {
         update("UPDATE inbox SET state = 'done', done_at = ? WHERE seq = ?", now(), seq);
     }
 
+    /** Makes every pending entry of the transaction due now, e.g. a refund in backoff once its order exists. */
+    synchronized void wakeTransaction(String transactionId) throws SQLException {
+        try (PreparedStatement p = db.prepareStatement(
+                "UPDATE inbox SET next_try_at = ? WHERE transaction_id = ? AND state = 'pending'")) {
+            p.setLong(1, now());
+            p.setString(2, transactionId);
+            p.executeUpdate();
+            writable = true;
+        } catch (SQLException e) {
+            writable = false;
+            throw e;
+        }
+    }
+
     synchronized void retry(long seq, Duration delay, String error) throws SQLException {
         try (PreparedStatement p = db.prepareStatement(
                 "UPDATE inbox SET attempts = attempts + 1, next_try_at = ?, last_error = ? WHERE seq = ?")) {

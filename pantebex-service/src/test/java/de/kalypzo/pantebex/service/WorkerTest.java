@@ -107,6 +107,37 @@ class WorkerTest {
     }
 
     @Test
+    void refundInBackoffIsDueRightAfterItsOrder() throws Exception {
+        insert("payment-refunded.json");
+        assertThat(worker.runOnce()).isTrue(); // order missing: backoff
+        insert("payment-completed.json");
+        assertThat(worker.runOnce()).isTrue(); // completed goes first
+        assertThat(worker.runOnce()).isTrue(); // refund due without waiting for its backoff
+        assertThat(inbox.stats().pending()).isZero();
+        assertThat(writes.orders.get("tbx-13032326a67685-c8b8ac").status()).isNotEqualTo(1L);
+    }
+
+    @Test
+    void cancelledIsTransient() throws Exception {
+        insert("payment-completed.json");
+        writes.failNext(1, Status.Code.CANCELLED, null);
+        assertThat(worker.runOnce()).isTrue();
+        assertThat(inbox.stats().dead()).isZero();
+        assertThat(inbox.stats().pending()).isEqualTo(1);
+    }
+
+    @Test
+    void errorInLoopKeepsThreadAlive() throws Exception {
+        insert("payment-completed.json");
+        writes.failNext(1, new AssertionError("boom"));
+        worker.start();
+        org.awaitility.Awaitility.await().atMost(Duration.ofSeconds(3))
+                .until(() -> inbox.stats().pending() == 0);
+        assertThat(count(Level.ERROR)).isEqualTo(1);
+        assertThat(worker.isAlive()).isTrue();
+    }
+
+    @Test
     void invalidArgumentIsDeadImmediately() throws Exception {
         insert("payment-completed.json");
         writes.failNext(1, Status.Code.INVALID_ARGUMENT, null);

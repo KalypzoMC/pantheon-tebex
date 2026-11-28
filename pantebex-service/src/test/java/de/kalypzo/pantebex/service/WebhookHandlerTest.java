@@ -38,6 +38,7 @@ class WebhookHandlerTest {
     HttpServer server;
     HttpClient client = HttpClient.newHttpClient();
     AtomicInteger stored = new AtomicInteger();
+    volatile boolean workerAlive = true;
     String base;
 
     @BeforeEach
@@ -51,7 +52,7 @@ class WebhookHandlerTest {
         var config = new ServiceConfig(null, SECRET.getBytes(StandardCharsets.UTF_8), 0, allowlist, ipHeader, dir);
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", new WebhookHandler(config, inbox, stored::incrementAndGet));
-        server.createContext("/health", new HealthHandler(inbox));
+        server.createContext("/health", new HealthHandler(inbox, () -> workerAlive));
         server.start();
         base = "http://127.0.0.1:" + server.getAddress().getPort();
     }
@@ -200,6 +201,12 @@ class WebhookHandlerTest {
     @Test
     void healthIs503WhenInboxClosed() throws Exception {
         inbox.close();
+        assertThat(get("/health").statusCode()).isEqualTo(503);
+    }
+
+    @Test
+    void healthIs503WhenWorkerDead() throws Exception {
+        workerAlive = false;
         assertThat(get("/health").statusCode()).isEqualTo(503);
     }
 

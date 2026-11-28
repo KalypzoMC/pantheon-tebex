@@ -21,7 +21,7 @@ final class FakeOrderWrites implements OrderWrites {
     int createCalls;
     private int failures;
     private Status.Code failCode;
-    private RuntimeException failWith;
+    private Throwable failWith;
     private String failOp;
 
     /** The next n calls (of op, or any op if null) throw a StatusRuntimeException with this code. */
@@ -38,10 +38,18 @@ final class FakeOrderWrites implements OrderWrites {
         failOp = null;
     }
 
+    void failNext(int n, Error e) {
+        failures = n;
+        failWith = e;
+        failOp = null;
+    }
+
     private void maybeFail(String op) {
         if (failures > 0 && (failOp == null || failOp.equals(op))) {
             failures--;
-            throw failWith != null ? failWith : new StatusRuntimeException(Status.fromCode(failCode));
+            if (failWith instanceof Error err) throw err;
+            if (failWith instanceof RuntimeException r) throw r;
+            throw new StatusRuntimeException(Status.fromCode(failCode));
         }
     }
 

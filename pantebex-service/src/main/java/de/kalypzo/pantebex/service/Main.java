@@ -65,7 +65,7 @@ public final class Main {
         System.setProperty("sun.net.httpserver.maxRspTime", "30");
         var server = HttpServer.create(new InetSocketAddress("0.0.0.0", config.port()), 0);
         server.createContext("/", new WebhookHandler(config, inbox, worker::wake));
-        server.createContext("/health", new HealthHandler(inbox));
+        server.createContext("/health", new HealthHandler(inbox, worker::isAlive));
         server.setExecutor(Executors.newFixedThreadPool(4));
 
         // Worker must stop before the gRPC connection, else an in-flight call fails CANCELLED and the entry goes dead.
