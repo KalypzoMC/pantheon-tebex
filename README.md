@@ -72,8 +72,10 @@ kann ein Client fälschen. Der eigentliche Schutz ist die Signatur.
 - **Ein Container, eine Instanz**, wie Agora. Das Volume `/data` muss persistent sein und gesichert werden: Dort liegt
   `inbox.db`, und offene Webhooks, auf die schon `200` kam, kommen nicht wieder, wenn es verloren geht.
 - `docker run -p 8080:8080 -v pantebex-data:/data -e … ghcr.io/kalypzosolutions/pantebex-service:<version>`
-- **`GET /health`** liefert `{pending, oldestPendingSeconds, dead}`. Status `200`, solange die Inbox schreibbar ist, sonst
-  `503`. Der HTTP-Server verwirft Requests, die länger als 30 s stocken.
+- **GHCR-Paket:** Der erste Push nach GHCR legt das Paket privat an. Einmalig in den GitHub-Paket-Einstellungen auf
+  öffentlich stellen, sonst schlägt `docker pull ghcr.io/kalypzosolutions/pantebex-service` ohne Login fehl.
+- **`GET /health`** liefert `{pending, oldestPendingSeconds, dead}`. Status `200`, solange die Inbox schreibbar ist und
+  der Worker-Thread läuft, sonst `503`. Der HTTP-Server verwirft Requests, die länger als 30 s stocken.
 - **`dead`-Einträge** (Agora lehnt dauerhaft ab, Body nicht lesbar) bleiben liegen. Nach einer Korrektur setzt man sie
   von Hand zurück:
 

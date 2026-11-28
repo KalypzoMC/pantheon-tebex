@@ -12,7 +12,11 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Thin 1:1 mapping of {@link OrderStore} onto Pantheon stores; every future is joined. */
+/**
+ * Thin 1:1 mapping of {@link OrderStore} onto Pantheon stores. Reads, {@code claim}, {@code writeAttempt} and
+ * {@code declareIndexes} join their futures; {@code release}, {@code markDelivered} and {@code removePending} are
+ * fire-and-forget RemoteDoc operations.
+ */
 public final class PantheonOrderStore implements OrderStore {
     private final Pantheon pantheon;
     private final Store orders;
@@ -45,6 +49,8 @@ public final class PantheonOrderStore implements OrderStore {
 
     @Override
     public void markDelivered(String tx, UUID player, Collection<Long> productIds) {
+        // relies on Pantheon's per-document write order (DocWriter queues ops per document in call order):
+        // the delivered keys land before the claim is removed
         var doc = orders.doc(tx);
         for (var id : productIds) doc.add(DELIVERED, Order.deliveredKey(player, id));
         doc.remove(CLAIMED, player);

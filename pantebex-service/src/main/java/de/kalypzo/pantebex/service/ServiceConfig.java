@@ -50,13 +50,14 @@ public record ServiceConfig(
                 .filter(s -> !s.isEmpty())
                 .collect(Collectors.toUnmodifiableSet());
         String header = env.getOrDefault(ENV_IP_HEADER, "CF-Connecting-IP").trim();
+        String dataDir = env.getOrDefault(ENV_DATA_DIR, "").trim();
         return new ServiceConfig(
                 agora,
                 secret.getBytes(StandardCharsets.UTF_8),
                 port,
                 allowlist,
                 header.isEmpty() ? null : header,
-                Path.of(env.getOrDefault(ENV_DATA_DIR, "/data")));
+                Path.of(dataDir.isEmpty() ? "/data" : dataDir));
     }
 
     @Override

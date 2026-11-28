@@ -410,7 +410,8 @@ class DeliveryTest {
         assertThat(offer.calls).hasValue(0);
         assertThat(calls).containsExactly("claim", "release");
         assertThat(store.removed).isEmpty();
-        assertThat(at(Level.ERROR)).hasSize(1);
+        assertThat(at(Level.ERROR)).singleElement().satisfies(e -> assertThat(e.getFormattedMessage())
+                .doesNotContain("claim is kept"));
     }
 
     @Test
@@ -422,7 +423,8 @@ class DeliveryTest {
         check();
         assertThat(calls).containsExactly("claim");
         assertThat(store.get().claimed()).containsExactly(P);
-        assertThat(at(Level.ERROR)).hasSize(1);
+        assertThat(at(Level.ERROR)).singleElement().satisfies(e -> assertThat(e.getFormattedMessage())
+                .contains("claim is kept", "manual resolution", "Hängender Claim"));
     }
 
     @Test

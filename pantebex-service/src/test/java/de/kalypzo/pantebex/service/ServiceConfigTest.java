@@ -29,6 +29,13 @@ class ServiceConfigTest {
     }
 
     @Test
+    void blankDataDirMeansDefault() throws Exception {
+        Map<String, String> env = required();
+        env.put("PANTEBEX_DATA_DIR", "  ");
+        assertThat(ServiceConfig.fromEnv(env).dataDir()).isEqualTo(Path.of("/data"));
+    }
+
+    @Test
     void emptyAllowlistAndHeaderTurnChecksOff() throws Exception {
         Map<String, String> env = required();
         env.put("PANTEBEX_IP_ALLOWLIST", "");

@@ -69,6 +69,7 @@ public final class Delivery {
     }
 
     private void deliver(UUID player, String tx) {
+        boolean claimed = false;
         boolean releaseOnFailure = false;
         try {
             log.trace("{}: step 1, load order", tx);
@@ -95,6 +96,7 @@ public final class Delivery {
                 }
                 return;
             }
+            claimed = true;
             releaseOnFailure = true;
 
             log.trace("{}: step 3, reload after claim", tx);
@@ -126,8 +128,16 @@ public final class Delivery {
                         clock.instant()));
                 return;
             }
-            completed(player, tx, open, out);
+            var cfg = config.get();
+            var here = resolveClaim(player, tx, open, out, cfg);
+            claimed = false; // markDelivered or release has taken the claim back
+            completed(player, tx, open, out, cfg, here);
         } catch (RuntimeException e) {
+            if (claimed && !releaseOnFailure) {
+                log.error("{}: delivery to {} failed; the claim is kept and needs manual resolution "
+                        + "(README, Hängender Claim)", tx, player, e);
+                return;
+            }
             log.error("{}: delivery to {} failed", tx, player, e);
             if (releaseOnFailure) {
                 try {
@@ -139,20 +149,26 @@ public final class Delivery {
         }
     }
 
-    /** Steps 6 to 9 after an event that was not cancelled. */
-    private void completed(UUID player, String tx, List<OrderProduct> open, OrderOffer.Outcome out) {
+    /** Step 6 after an event that was not cancelled: returns the products delivered here. */
+    private List<OrderProduct> resolveClaim(UUID player, String tx, List<OrderProduct> open, OrderOffer.Outcome out,
+            DeliverConfig cfg) {
         log.trace("{}: step 6, mark delivered", tx);
-        var cfg = config.get();
         var fulfilled = out.fulfilments().stream().map(Fulfilment::productId).collect(Collectors.toSet());
         var here = open.stream()
                 .filter(p -> fulfilled.contains(p.id()) || cfg.products().containsKey(p.id()))
                 .toList();
-        var ids = here.stream().map(OrderProduct::id).toList();
         if (here.isEmpty()) {
             store.release(tx, player);
         } else {
-            store.markDelivered(tx, player, ids);
+            store.markDelivered(tx, player, here.stream().map(OrderProduct::id).toList());
         }
+        return here;
+    }
+
+    /** Steps 7 to 9 after the claim is resolved. */
+    private void completed(UUID player, String tx, List<OrderProduct> open, OrderOffer.Outcome out,
+            DeliverConfig cfg, List<OrderProduct> here) {
+        var ids = here.stream().map(OrderProduct::id).toList();
 
         log.trace("{}: step 7, fulfilment attempts", tx);
         for (var f : out.fulfilments()) {
